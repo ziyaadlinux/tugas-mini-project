@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riwayat Login — NusaBite Bistro</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --fail-bg: #fee2e2;
+      --fail-fg: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px;
+    }
+    .card {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    a.btn {
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    a.btn.secondary {
+      background: #eef2ff;
+      color: var(--primary);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    th {
+      background: #f9fafb;
+      color: #374151;
+      font-weight: 600;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .ok {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+    .fail {
+      background: var(--fail-bg);
+      color: var(--fail-fg);
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div>
+        <h1>Audit Riwayat Login</h1>
+        <div class="subtitle">Catatan percobaan login berhasil dan gagal (maksimal 100 entri terbaru)</div>
+      </div>
+      <div class="nav-actions">
+        <a href="{{ url_for('admin_revenue') }}" class="btn secondary">Pendapatan</a>
+        <a href="{{ url_for('admin_cashiers') }}" class="btn secondary">Kasir</a>
+        <a href="{{ url_for('admin_menu') }}" class="btn secondary">Menu &amp; QRIS</a>
+        <a href="{{ url_for('logout') }}" class="btn">Logout</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Waktu</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>IP Address</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td>{{ log.id }}</td>
+            <td>{{ log.waktu }}</td>
+            <td>{{ log.username }}</td>
+            <td>{{ log.role or '-' }}</td>
+            <td>
+              <span class="badge {{ 'ok' if log.status == 'SUCCESS' else 'fail' }}">
+                {{ log.status }}
+              </span>
+            </td>
+            <td>{{ log.ip_address or '-' }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="empty">Belum ada riwayat login yang tercatat.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

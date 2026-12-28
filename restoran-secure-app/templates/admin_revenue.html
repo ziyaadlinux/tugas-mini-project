@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="mb-6">
+    <p class="text-sm font-bold uppercase tracking-wider text-emerald-600">Admin · Laporan</p>
+    <h1 class="text-3xl font-extrabold">💰 Dashboard Pendapatan</h1>
+    <p class="text-slate-600 mt-1">Ringkasan penjualan dari transaksi yang sudah lunas.</p>
+</header>
+
+<section class="grid md:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+    <article class="bg-gradient-to-r from-orange-500 to-amber-500 text-white p-6 rounded-3xl shadow-lg">
+        <p class="text-sm font-semibold opacity-90">Penjualan Hari Ini</p>
+        <p class="text-2xl font-extrabold mt-2">Rp {{ "{:,.0f}".format(sales_summary.hari_ini).replace(",", ".") }}</p>
+    </article>
+    <article class="bg-gradient-to-r from-emerald-500 to-teal-500 text-white p-6 rounded-3xl shadow-lg">
+        <p class="text-sm font-semibold opacity-90">Penjualan Bulan Ini</p>
+        <p class="text-2xl font-extrabold mt-2">Rp {{ "{:,.0f}".format(sales_summary.bulan_ini).replace(",", ".") }}</p>
+    </article>
+    <article class="bg-gradient-to-r from-indigo-500 to-purple-500 text-white p-6 rounded-3xl shadow-lg">
+        <p class="text-sm font-semibold opacity-90">Total Pendapatan</p>
+        <p class="text-2xl font-extrabold mt-2">Rp {{ "{:,.0f}".format(sales_summary.sepanjang_waktu).replace(",", ".") }}</p>
+    </article>
+    <article class="bg-white p-6 rounded-3xl shadow border border-sky-100">
+        <p class="text-sm font-semibold text-slate-500">Jumlah Transaksi Lunas</p>
+        <p class="text-4xl font-extrabold text-sky-700 mt-2">{{ sales_summary.jumlah_transaksi }}</p>
+    </article>
+</section>
+
+<section class="grid lg:grid-cols-2 gap-6 mb-8">
+    <article class="bg-white p-6 rounded-3xl shadow border border-slate-100">
+        <h2 class="text-xl font-extrabold mb-4">📆 Penjualan 7 Hari Terakhir</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50"><tr><th class="p-3">Tanggal</th><th class="p-3">Transaksi</th><th class="p-3">Pendapatan</th></tr></thead>
+                <tbody class="divide-y">
+                {% for day in daily_sales %}
+                    <tr><td class="p-3">{{ day.tanggal }}</td><td class="p-3">{{ day.jumlah_transaksi }}</td><td class="p-3 font-bold text-emerald-700">Rp {{ "{:,.0f}".format(day.total_penjualan).replace(",", ".") }}</td></tr>
+                {% else %}
+                    <tr><td colspan="3" class="p-4 text-center text-slate-500">Belum ada pendapatan.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="bg-white p-6 rounded-3xl shadow border border-slate-100">
+        <h2 class="text-xl font-extrabold mb-4">💳 Penjualan per Metode</h2>
+        <div class="space-y-3">
+        {% for method in payment_sales %}
+            <div class="flex justify-between gap-4 rounded-2xl bg-slate-50 p-4">
+                <div><p class="font-bold">{{ method.metode_pembayaran }}</p><p class="text-sm text-slate-500">{{ method.jumlah_transaksi }} transaksi</p></div>
+                <p class="font-extrabold text-emerald-700">Rp {{ "{:,.0f}".format(method.total_penjualan).replace(",", ".") }}</p>
+            </div>
+        {% else %}
+            <p class="text-slate-500">Belum ada transaksi lunas.</p>
+        {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="bg-white p-6 rounded-3xl shadow border border-orange-100">
+    <h2 class="text-xl font-extrabold mb-4">🔥 Menu Paling Laku</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    {% for item in best_sellers %}
+        <article class="rounded-2xl bg-orange-50 p-4">
+            <p class="font-bold">{{ item.emoji }} {{ item.nama }}</p>
+            <p class="text-sm text-slate-600">{{ item.jumlah_terjual }} terjual</p>
+            <p class="text-sm font-bold text-emerald-700">Rp {{ "{:,.0f}".format(item.total_penjualan).replace(",", ".") }}</p>
+        </article>
+    {% else %}
+        <p class="text-sm text-slate-500">Belum ada penjualan lunas.</p>
+    {% endfor %}
+    </div>
+</section>
+{% endblock %}

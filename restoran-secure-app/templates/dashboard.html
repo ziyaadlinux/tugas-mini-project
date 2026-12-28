@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block content %}
+{% if denied %}
+<div class="max-w-xl mx-auto mt-16 bg-white p-10 rounded-3xl shadow-xl text-center border-2 border-rose-300">
+    <div class="text-6xl mb-4">⛔</div>
+    <h1 class="text-3xl font-extrabold text-rose-600 mb-2">403 — ACCESS DENIED</h1>
+    <p class="text-slate-600 mb-6">Akun Anda memiliki role <strong>{{ session.get('role') }}</strong>. Anda tidak memiliki izin untuk mengakses halaman Administrator.</p>
+    <a href="{{ url_for('dashboard') }}" class="px-6 py-3 rounded-xl bg-orange-500 text-white font-bold hover:bg-orange-600 transition">Kembali</a>
+</div>
+{% else %}
+<div class="grid md:grid-cols-3 gap-5 mb-8">
+    <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white p-6 rounded-3xl shadow-lg">
+        <div class="text-sm font-semibold opacity-90">Menu Tersedia</div>
+        <div class="text-4xl font-extrabold mt-1">{{ menus|selectattr('status', 'equalto', 'Tersedia')|list|length }}</div>
+    </div>
+    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 text-white p-6 rounded-3xl shadow-lg">
+        <div class="text-sm font-semibold opacity-90">Transaksi Kasir</div>
+        <div class="text-4xl font-extrabold mt-1">{{ orders|length }}</div>
+    </div>
+    <div class="bg-gradient-to-r from-indigo-500 to-purple-500 text-white p-6 rounded-3xl shadow-lg">
+        <div class="text-sm font-semibold opacity-90">Penjualan Lunas Anda</div>
+        <div class="text-3xl font-extrabold mt-2">Rp {{ "{:,.0f}".format(total_omzet).replace(",", ".") }}</div>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-6 items-start">
+    <section class="lg:col-span-2">
+        <h1 class="text-2xl font-extrabold text-slate-800 mb-4">🍽️ Pilih beberapa menu</h1>
+        <div class="grid sm:grid-cols-2 gap-5">
+            {% for item in menus %}
+            <article class="bg-white rounded-3xl shadow-md p-5 border border-orange-100 flex gap-4">
+                {% if item.image_filename %}
+                <img src="{{ url_for('uploaded_file', filename=item.image_filename) }}" alt="{{ item.nama }}"
+                    loading="lazy" class="w-20 h-20 object-cover rounded-2xl shrink-0">
+                {% else %}
+                <span class="text-4xl bg-orange-50 p-3 rounded-2xl h-fit">{{ item.emoji }}</span>
+                {% endif %}
+                <div class="min-w-0 flex-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-orange-600">{{ item.kategori }}</span>
+                    <h2 class="font-extrabold text-slate-800">{{ item.nama }}</h2>
+                    <p class="font-bold text-emerald-600 mt-1">Rp {{ "{:,.0f}".format(item.harga).replace(",", ".") }}</p>
+                    {% if item.status == 'Tersedia' %}
+                    <button type="button" data-add-to-cart data-id="{{ item.id }}" data-name="{{ item.nama }}"
+                        data-emoji="{{ item.emoji }}" data-price="{{ item.harga }}"
+                        class="mt-3 px-4 py-2 rounded-xl bg-orange-500 text-white text-sm font-bold hover:bg-orange-600">
+                        + Tambah ke keranjang
+                    </button>
+                    {% else %}
+                    <span class="inline-block mt-3 text-sm font-bold text-rose-500">Menu habis</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% else %}
+            <p class="text-slate-500">Belum ada menu.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="bg-white p-6 rounded-3xl shadow-lg border border-emerald-100 lg:sticky lg:top-28">
+        <h2 class="text-xl font-extrabold mb-1">🛒 Keranjang</h2>
+        <p class="text-sm text-slate-500 mb-4">Nama pelanggan dan pilihan transaksi cukup diisi satu kali.</p>
+        <form id="checkout-form" action="{{ url_for('tambah_pesanan') }}" method="POST" class="space-y-4">
+            <div id="cart-items" class="space-y-2">
+                <p id="empty-cart" class="text-sm text-slate-400 py-3 text-center">Belum ada menu yang dipilih.</p>
+            </div>
+            <div class="border-t border-slate-100 pt-3">
+                <p class="text-sm text-slate-500">Total sementara</p>
+                <p id="cart-total" class="text-2xl font-extrabold text-emerald-700">Rp 0</p>
+            </div>
+            <label class="block text-sm font-bold text-slate-700">
+                Nama pelanggan
+                <input type="text" name="nama_pelanggan" maxlength="100" placeholder="Opsional — nama umum jika kosong"
+                    class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-normal">
+            </label>
+            <label class="block text-sm font-bold text-slate-700">
+                Cara makan
+                <select name="cara_makan" required class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-normal">
+                    <option value="Makan di Tempat">Makan di sini</option>
+                    <option value="Dibawa Pulang">Dibawa pulang</option>
+                </select>
+            </label>
+            <label class="block text-sm font-bold text-slate-700">
+                Pembayaran
+                <select name="metode_pembayaran" required class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-normal">
+                    <option value="Tunai">Tunai</option>
+                    <option value="QRIS" {% if not qris_ready %}disabled{% endif %}>QRIS{% if not qris_ready %} (belum diatur admin){% endif %}</option>
+                </select>
+            </label>
+            {% if not qris_ready %}<p class="text-xs text-amber-700">Metode QRIS tersedia setelah admin mengunggah kode QR restoran.</p>{% endif %}
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold shadow hover:opacity-95">
+                Proses pembayaran & cetak struk
+            </button>
+        </form>
+    </section>
+</div>
+
+<section class="bg-white rounded-3xl shadow-md p-6 border border-orange-100 mt-10">
+    <h2 class="text-xl font-extrabold text-slate-800 mb-4">🧾 Riwayat Transaksi Kasir</h2>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead><tr class="bg-orange-50 text-orange-800 text-sm">
+                <th class="p-3">Transaksi</th><th class="p-3">Pelanggan</th><th class="p-3">Menu</th>
+                <th class="p-3">Cara makan</th><th class="p-3">Pembayaran</th><th class="p-3">Total</th>
+                <th class="p-3">Status</th><th class="p-3">Struk</th>
+            </tr></thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+            {% for o in orders %}
+                <tr>
+                    <td class="p-3 font-bold">#{{ o.kode_transaksi }}</td>
+                    <td class="p-3">{{ o.nama_pelanggan }}</td>
+                    <td class="p-3">{{ o.daftar_menu }}</td>
+                    <td class="p-3">{{ o.cara_makan }}</td>
+                    <td class="p-3">{{ o.metode_pembayaran }}</td>
+                    <td class="p-3 font-bold text-emerald-700">Rp {{ "{:,.0f}".format(o.total).replace(",", ".") }}</td>
+                    <td class="p-3">{{ o.status_pembayaran }}</td>
+                    <td class="p-3">
+                        {% if o.status_pembayaran == 'Lunas' %}
+                        <a href="{{ url_for('struk_pesanan', order_id=o.id) }}" class="px-3 py-1 rounded-lg bg-indigo-500 text-white text-xs font-bold">Lihat</a>
+                        {% else %}
+                        <a href="{{ url_for('pembayaran_qris', order_id=o.id) }}" class="px-3 py-1 rounded-lg bg-amber-500 text-white text-xs font-bold">QRIS</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="p-6 text-center text-slate-400">Belum ada transaksi.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<script>
+    const cart = new Map();
+    const cartItems = document.getElementById("cart-items");
+    const cartTotal = document.getElementById("cart-total");
+    const checkoutForm = document.getElementById("checkout-form");
+    const rupiah = value => "Rp " + new Intl.NumberFormat("id-ID").format(value);
+
+    function renderCart() {
+        cartItems.replaceChildren();
+        let total = 0;
+        for (const item of cart.values()) {
+            total += item.price * item.quantity;
+            const row = document.createElement("div");
+            row.className = "flex items-center justify-between gap-2 rounded-xl bg-slate-50 p-3";
+            const label = document.createElement("div");
+            label.className = "min-w-0";
+            const title = document.createElement("p");
+            title.className = "truncate text-sm font-bold";
+            title.textContent = `${item.emoji} ${item.name}`;
+            const price = document.createElement("p");
+            price.className = "text-xs text-slate-500";
+            price.textContent = `${item.quantity} × ${rupiah(item.price)}`;
+            label.append(title, price);
+
+            const controls = document.createElement("div");
+            controls.className = "flex items-center gap-1";
+            const decrement = document.createElement("button");
+            decrement.type = "button";
+            decrement.textContent = "−";
+            decrement.className = "h-8 w-8 rounded-lg bg-white font-bold";
+            decrement.setAttribute("aria-label", `Kurangi ${item.name}`);
+            decrement.addEventListener("click", () => {
+                if (item.quantity === 1) cart.delete(item.id);
+                else item.quantity--;
+                renderCart();
+            });
+            const quantity = document.createElement("span");
+            quantity.className = "w-6 text-center text-sm font-bold";
+            quantity.textContent = item.quantity;
+            const increment = document.createElement("button");
+            increment.type = "button";
+            increment.textContent = "+";
+            increment.className = "h-8 w-8 rounded-lg bg-white font-bold";
+            increment.setAttribute("aria-label", `Tambah ${item.name}`);
+            increment.disabled = item.quantity >= 20;
+            increment.addEventListener("click", () => {
+                if (item.quantity < 20) item.quantity++;
+                renderCart();
+            });
+            controls.append(decrement, quantity, increment);
+
+            const menuInput = document.createElement("input");
+            menuInput.type = "hidden";
+            menuInput.name = "menu_id";
+            menuInput.value = item.id;
+            const quantityInput = document.createElement("input");
+            quantityInput.type = "hidden";
+            quantityInput.name = "jumlah";
+            quantityInput.value = item.quantity;
+            row.append(label, controls, menuInput, quantityInput);
+            cartItems.append(row);
+        }
+        if (cart.size === 0) {
+            const empty = document.createElement("p");
+            empty.className = "text-sm text-slate-400 py-3 text-center";
+            empty.textContent = "Belum ada menu yang dipilih.";
+            cartItems.append(empty);
+        }
+        cartTotal.textContent = rupiah(total);
+    }
+
+    document.querySelectorAll("[data-add-to-cart]").forEach(button => {
+        button.addEventListener("click", () => {
+            const id = button.dataset.id;
+            const item = cart.get(id) || {
+                id,
+                name: button.dataset.name,
+                emoji: button.dataset.emoji,
+                price: Number(button.dataset.price),
+                quantity: 0
+            };
+            if (item.quantity < 20) item.quantity++;
+            cart.set(id, item);
+            renderCart();
+        });
+    });
+
+    checkoutForm.addEventListener("submit", event => {
+        if (cart.size === 0) {
+            event.preventDefault();
+            alert("Pilih minimal satu menu untuk melanjutkan.");
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

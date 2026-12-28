@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NusaBite Bistro — Secure Restaurant System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 50%, #ecfdf5 100%); min-height: 100vh; }
+    </style>
+</head>
+<body class="text-slate-800">
+    {% if session.get('user_id') %}
+    <nav class="bg-gradient-to-r from-orange-600 via-amber-500 to-rose-500 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+            <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3 text-2xl font-extrabold tracking-tight">
+                <span class="bg-white text-orange-600 rounded-xl px-2.5 py-1 shadow">🍽️</span>
+                <span>NusaBite <span class="text-amber-200">Bistro</span></span>
+            </a>
+            <div class="flex items-center gap-3 text-sm font-semibold">
+                <a href="{{ url_for('dashboard') }}" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
+                    {% if session.get('role') == 'KASIR' %}Kasir & Pesanan{% else %}Dashboard{% endif %}
+                </a>
+                {% if session.get('role') == 'ADMIN' %}
+                <a href="{{ url_for('admin_revenue') }}" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 shadow transition">💰 Pendapatan</a>
+                <a href="{{ url_for('admin_cashiers') }}" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 shadow transition">👤 Kasir</a>
+                <a href="{{ url_for('admin_menu') }}" class="px-3 py-2 rounded-xl bg-violet-500 hover:bg-violet-600 shadow transition">🍽️ Makanan</a>
+                <a href="{{ url_for('admin_audit_login') }}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 shadow transition">🛡️ Riwayat Login</a>
+                {% endif %}
+                <span class="px-3 py-1.5 rounded-full bg-slate-900/25 border border-white/20">
+                    {{ session.get('username') }} • <strong class="text-amber-200">{% if session.get('role') == 'KASIR' %}KASIR{% else %}ADMIN{% endif %}</strong>
+                </span>
+                <a href="{{ url_for('logout') }}" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 shadow transition">Logout</a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="space-y-2 mb-6">
+                {% for category, msg in messages %}
+                    <div class="px-5 py-3 rounded-2xl shadow-sm font-semibold text-sm flex items-center gap-2
+                        {% if category == 'success' %} bg-emerald-100 text-emerald-800 border border-emerald-300
+                        {% elif category == 'danger' %} bg-rose-100 text-rose-800 border border-rose-300
+                        {% elif category == 'warning' %} bg-amber-100 text-amber-800 border border-amber-300
+                        {% else %} bg-sky-100 text-sky-800 border border-sky-300 {% endif %}">
+                        <span>{{ msg }}</span>
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="min-h-[82vh] flex items-center justify-center">
+    <div class="grid md:grid-cols-2 max-w-4xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-orange-100">
+        <!-- Panel Kiri Visual Berwarna -->
+        <div class="bg-gradient-to-br from-orange-500 via-amber-500 to-rose-500 p-10 text-white flex flex-col justify-between">
+            <div>
+                <div class="inline-flex items-center gap-2 bg-white/20 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-6">
+                    🔒 Secure Containerized App
+                </div>
+                <h1 class="text-4xl font-extrabold leading-tight mb-4">NusaBite Bistro</h1>
+                <p class="text-orange-50 text-sm leading-relaxed">
+                    Sistem manajemen menu dan pesanan restoran modern dengan perlindungan <strong>RBAC (Role-Based Access Control)</strong>, <strong>Password Hashing</strong>, dan container berjalan sebagai <strong>Non-Root User</strong>.
+                </p>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-8 text-center">
+                <div class="bg-white/15 backdrop-blur p-3 rounded-2xl"><div class="text-2xl">🍢</div><div class="text-xs mt-1 font-semibold">Grill</div></div>
+                <div class="bg-white/15 backdrop-blur p-3 rounded-2xl"><div class="text-2xl">🍛</div><div class="text-xs mt-1 font-semibold">Main Course</div></div>
+                <div class="bg-white/15 backdrop-blur p-3 rounded-2xl"><div class="text-2xl">🧋</div><div class="text-xs mt-1 font-semibold">Beverage</div></div>
+            </div>
+        </div>
+
+        <!-- Panel Kanan Form Login -->
+        <div class="p-10 flex flex-col justify-center">
+            <h2 class="text-2xl font-extrabold text-slate-800 mb-1">Selamat Datang Kembali 👋</h2>
+            <p class="text-sm text-slate-500 mb-6">Masuk menggunakan akun kasir atau administrator restoran.</p>
+            <form method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Username</label>
+                    <input type="text" name="username" required placeholder="Masukkan username"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Password</label>
+                    <input type="password" name="password" required placeholder="Masukkan password"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 bg-slate-50">
+                </div>
+                <button type="submit"
+                    class="w-full py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 shadow-lg shadow-orange-200 transition">
+                    Masuk ke Sistem →
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="mb-6">
+    <p class="text-sm font-bold uppercase tracking-wider text-sky-600">Admin · Tim</p>
+    <h1 class="text-3xl font-extrabold">👤 Dashboard Kasir</h1>
+    <p class="text-slate-600 mt-1">Pantau kinerja kasir dan kelola akun akses kasir.</p>
+</header>
+
+<section class="bg-white p-6 rounded-3xl shadow border border-sky-100 mb-8">
+    <h2 class="text-xl font-extrabold mb-4">📊 Penjualan per Kasir</h2>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-sky-50 text-sky-900"><tr><th class="p-3">Kasir</th><th class="p-3">Status akun</th><th class="p-3">Transaksi lunas</th><th class="p-3">Total penjualan</th></tr></thead>
+            <tbody class="divide-y">
+            {% for cashier in cashier_sales %}
+                <tr>
+                    <td class="p-3 font-semibold">{{ cashier.username or 'Kasir lama' }}</td>
+                    <td class="p-3">{% if cashier.aktif %}Aktif{% else %}Akun dihapus{% endif %}</td>
+                    <td class="p-3">{{ cashier.jumlah_transaksi }}</td>
+                    <td class="p-3 font-bold text-emerald-700">Rp {{ "{:,.0f}".format(cashier.total_penjualan).replace(",", ".") }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="p-4 text-center text-slate-500">Belum ada transaksi kasir.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="grid lg:grid-cols-2 gap-6">
+    <article class="bg-white p-6 rounded-3xl shadow border border-emerald-100">
+        <h2 class="text-xl font-extrabold mb-4">➕ Buat Akun Kasir</h2>
+        <form action="{{ url_for('add_cashier') }}" method="POST" class="space-y-3">
+            <label class="block text-sm font-bold">Username
+                <input name="username" required maxlength="80" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200">
+            </label>
+            <label class="block text-sm font-bold">Password
+                <input name="password" type="password" required minlength="8" autocomplete="new-password" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200">
+            </label>
+            <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Buat akun kasir</button>
+        </form>
+    </article>
+
+    <article class="bg-white p-6 rounded-3xl shadow border border-rose-100">
+        <h2 class="text-xl font-extrabold mb-4">🧾 Akun Kasir Aktif</h2>
+        <div class="space-y-2">
+        {% for cashier in cashiers %}
+            <div class="flex justify-between items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
+                <span class="font-semibold">{{ cashier.username }}</span>
+                <form action="{{ url_for('delete_cashier', user_id=cashier.id) }}" method="POST" onsubmit="return confirm('Hapus akun kasir {{ cashier.username }}? Riwayat penjualannya tetap disimpan.')">
+                    <button class="px-3 py-1 rounded-lg bg-rose-500 text-white text-xs font-bold">Hapus kasir</button>
+                </form>
+            </div>
+        {% else %}
+            <p class="text-sm text-slate-500">Belum ada akun kasir.</p>
+        {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="bg-white p-6 rounded-3xl shadow border border-amber-100 mt-8">
+    <h2 class="text-xl font-extrabold mb-4">🍳 Pesanan Lunas Menunggu Disajikan</h2>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-amber-50"><tr><th class="p-3">Transaksi</th><th class="p-3">Pelanggan</th><th class="p-3">Metode</th><th class="p-3">Total</th><th class="p-3">Aksi</th></tr></thead>
+            <tbody class="divide-y">
+            {% for order in pending_orders %}
+                <tr>
+                    <td class="p-3 font-bold">{{ order.kode_transaksi }}</td>
+                    <td class="p-3">{{ order.nama_pelanggan }}</td>
+                    <td class="p-3">{{ order.metode_pembayaran }}</td>
+                    <td class="p-3 font-bold">Rp {{ "{:,.0f}".format(order.total).replace(",", ".") }}</td>
+                    <td class="p-3">
+                        <form action="{{ url_for('selesai_pesanan', order_id=order.id) }}" method="POST">
+                            <button class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Tandai selesai</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="p-4 text-center text-slate-500">Tidak ada pesanan yang menunggu disajikan.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

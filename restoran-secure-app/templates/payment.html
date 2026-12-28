@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-xl mx-auto bg-white p-8 rounded-3xl shadow-xl border border-amber-100 text-center">
+    <div class="text-5xl mb-3">📱</div>
+    <h1 class="text-2xl font-extrabold mb-2">Pembayaran QRIS</h1>
+    <p class="text-slate-600 mb-5">Transaksi {{ order.kode_transaksi or ('#' ~ order.id) }} · {{ order.nama_pelanggan }}</p>
+    <div class="text-left rounded-2xl bg-slate-50 p-4 mb-5 space-y-2">
+        {% for item in order["items"] %}
+        <div class="flex justify-between gap-4 text-sm"><span>{{ item.emoji }} {{ item.nama_menu }} × {{ item.jumlah }}</span><span>Rp {{ "{:,.0f}".format(item.total).replace(",", ".") }}</span></div>
+        {% endfor %}
+    </div>
+    <p class="text-3xl font-extrabold text-emerald-700 mb-5">Rp {{ "{:,.0f}".format(order.total).replace(",", ".") }}</p>
+    {% if qris_image %}
+    <img src="{{ url_for('uploaded_file', filename=qris_image) }}" alt="Pindai kode QRIS restoran" class="w-64 h-64 object-contain mx-auto border rounded-2xl p-3">
+    {% else %}
+    <p class="rounded-xl bg-rose-50 text-rose-700 p-4">Kode QRIS restoran belum tersedia. Hubungi admin untuk mengatur kode QRIS.</p>
+    {% endif %}
+    <p class="text-sm text-slate-600 my-5">Pindai kode dengan aplikasi pembayaran Anda. Kasir hanya boleh mengonfirmasi setelah pembayaran berhasil diverifikasi.</p>
+    <form action="{{ url_for('konfirmasi_pembayaran', order_id=order.id) }}" method="POST">
+        <button {% if not qris_image %}disabled{% endif %} class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold disabled:opacity-50">
+            Pembayaran berhasil diverifikasi — tampilkan struk
+        </button>
+    </form>
+    <a href="{{ url_for('dashboard') }}" class="inline-block mt-4 text-sm font-semibold text-slate-500">Kembali ke transaksi</a>
+</section>
+{% endblock %}

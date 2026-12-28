@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="mb-6">
+    <p class="text-sm font-bold uppercase tracking-wider text-violet-600">Admin · Inventori</p>
+    <h1 class="text-3xl font-extrabold">🍽️ Dashboard Makanan</h1>
+    <p class="text-slate-600 mt-1">Kelola menu, kategori, harga, ketersediaan, foto, dan kode QRIS.</p>
+</header>
+
+<section class="bg-white p-6 rounded-3xl shadow border border-amber-100 mb-8">
+    <h2 class="text-xl font-extrabold mb-2">📱 Kode QRIS Restoran</h2>
+    <p class="text-sm text-slate-600 mb-4">Unggah gambar QRIS resmi milik restoran agar kasir dapat menampilkannya saat pembayaran.</p>
+    <div class="flex flex-wrap gap-6 items-start">
+        {% if qris_image %}
+        <img src="{{ url_for('uploaded_file', filename=qris_image) }}" alt="Kode QRIS restoran" class="w-40 h-40 object-contain rounded-xl border bg-white p-2">
+        {% else %}
+        <p class="text-sm font-semibold text-amber-700">Kode QRIS belum diatur. Pembayaran QRIS belum dapat dipilih.</p>
+        {% endif %}
+        <form action="{{ url_for('upload_qris') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
+            <input type="file" name="qris" required accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="block text-sm">
+            <button class="px-4 py-2 rounded-xl bg-amber-500 text-white font-bold">Unggah / Ganti QRIS</button>
+        </form>
+    </div>
+</section>
+
+<div class="grid lg:grid-cols-3 gap-8">
+    <div class="bg-white p-6 rounded-3xl shadow-lg border border-emerald-100 h-fit">
+        <h2 class="text-xl font-extrabold text-emerald-700 mb-4">➕ Tambah Menu Baru</h2>
+        <form action="{{ url_for('add_menu') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nama Menu</label>
+                <input type="text" name="nama" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Kategori</label>
+                <select name="kategori" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                    <option value="Makanan Utama">Makanan Utama</option>
+                    <option value="Minuman">Minuman</option>
+                    <option value="Dessert">Dessert</option>
+                    <option value="Snack">Snack</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Harga (Rp)</label>
+                    <input type="number" name="harga" min="1" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Emoji Ikon</label>
+                    <input type="text" name="emoji" value="🍜" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center text-xl">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Foto Menu (JPG, PNG, WebP; maks. 5 MB)</label>
+                <input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold shadow">Simpan Menu</button>
+        </form>
+    </div>
+
+    <div class="lg:col-span-2 bg-white p-6 rounded-3xl shadow-lg border border-orange-100">
+        <h2 class="text-xl font-extrabold text-slate-800 mb-4">Daftar Menu ({{ menus|length }})</h2>
+        <div class="grid md:grid-cols-2 gap-4">
+            {% for item in menus %}
+            <article class="rounded-2xl border border-slate-200 p-4">
+                <div class="flex items-center gap-3 mb-4">
+                    {% if item.image_filename %}
+                    <img src="{{ url_for('uploaded_file', filename=item.image_filename) }}" alt="{{ item.nama }}" class="w-20 h-20 rounded-xl object-cover">
+                    {% else %}
+                    <span class="w-20 h-20 rounded-xl bg-orange-50 flex items-center justify-center text-4xl">{{ item.emoji }}</span>
+                    {% endif %}
+                    <div>
+                        <p class="font-bold">{{ item.nama }}</p>
+                        <p class="text-sm text-slate-500">{{ item.kategori }} · Rp {{ "{:,.0f}".format(item.harga).replace(",", ".") }}</p>
+                        <p class="text-xs font-semibold {% if item.status == 'Tersedia' %}text-emerald-700{% else %}text-rose-700{% endif %}">{{ item.status }}</p>
+                    </div>
+                </div>
+                <form action="{{ url_for('update_menu', menu_id=item.id) }}" method="POST" enctype="multipart/form-data" class="space-y-3">
+                    <input type="text" name="nama" value="{{ item.nama }}" required aria-label="Nama menu" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                    <div class="grid grid-cols-2 gap-2">
+                        <select name="kategori" aria-label="Kategori menu" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                            {% for kategori in ["Makanan Utama", "Minuman", "Dessert", "Snack"] %}
+                            <option value="{{ kategori }}" {% if item.kategori == kategori %}selected{% endif %}>{{ kategori }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="number" name="harga" value="{{ item.harga }}" min="1" required aria-label="Harga menu" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" name="emoji" value="{{ item.emoji }}" aria-label="Ikon emoji menu" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-center text-lg">
+                        <select name="status" aria-label="Status menu" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                            <option value="Tersedia" {% if item.status == "Tersedia" %}selected{% endif %}>Tersedia</option>
+                            <option value="Habis" {% if item.status == "Habis" %}selected{% endif %}>Habis</option>
+                        </select>
+                    </div>
+                    <label class="block text-xs font-bold text-slate-600">Ganti foto (opsional)
+                        <input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="mt-1 w-full text-xs">
+                    </label>
+                    <button type="submit" class="w-full px-3 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold">Simpan Perubahan</button>
+                </form>
+                <div class="flex gap-2 mt-2">
+                    <form action="{{ url_for('toggle_menu', menu_id=item.id) }}" method="POST" class="flex-1">
+                        <button class="w-full px-3 py-2 rounded-lg bg-amber-500 text-white text-xs font-bold">Ubah Status</button>
+                    </form>
+                    <form action="{{ url_for('delete_menu', menu_id=item.id) }}" method="POST" class="flex-1">
+                        <button class="w-full px-3 py-2 rounded-lg bg-rose-500 text-white text-xs font-bold">Hapus</button>
+                    </form>
+                </div>
+            </article>
+            {% else %}
+            <p class="text-sm text-slate-500">Belum ada menu.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
